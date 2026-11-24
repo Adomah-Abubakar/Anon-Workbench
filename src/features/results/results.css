@@ -1,0 +1,146 @@
+.computed-trial-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: var(--awb-surface, #fff);
+  color: var(--awb-text, #243442);
+  border: 1px solid var(--awb-border, #dce5e8);
+  border-radius: 12px;
+}
+.computed-trial-selector .field {
+  flex: 1;
+  max-width: 540px;
+  margin: 0;
+}
+.computed-trial-selector select {
+  width: 100%;
+  min-width: 0;
+  background: var(--awb-surface, #fff);
+  color: var(--awb-text, #243442);
+}
+.computed-trial-selector p {
+  color: var(--awb-secondary, #607580);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.computed-tradeoff {
+  margin-bottom: 24px;
+  min-width: 0;
+}
+.computed-tradeoff .panel-heading p {
+  font-size: 0.875rem;
+}
+.computed-tradeoff-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 260px;
+  max-height: 460px;
+}
+.computed-tradeoff-svg line {
+  stroke: var(--chart-grid, #e1e9ec);
+  stroke-width: 1;
+}
+.computed-tradeoff-svg text {
+  fill: var(--awb-secondary, #607580);
+  font:
+    12px system-ui,
+    sans-serif;
+}
+.computed-tradeoff-svg .computed-axis-label {
+  fill: var(--awb-text, #243442);
+  font-size: 13px;
+}
+.computed-chart-point {
+  cursor: pointer;
+  outline: none;
+}
+.computed-point {
+  fill: var(--awb-secondary, #607580);
+  stroke: var(--awb-surface, #fff);
+  stroke-width: 2;
+}
+.computed-point.selected {
+  fill: var(--awb-highlight, #087f78);
+}
+.computed-point-ring {
+  fill: none;
+  stroke: var(--awb-highlight, #087f78);
+  stroke-width: 2;
+}
+.computed-chart-point:focus-visible .computed-point {
+  stroke: var(--awb-text, #243442);
+  stroke-width: 4;
+}
+.computed-trial-buttons {
+  padding: 6px 22px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.computed-trial-buttons button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  border: 1px solid var(--awb-border, #dce5e8);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--awb-text, #243442);
+  background: var(--awb-surface, #fff);
+  font-size: 0.8125rem;
+}
+.computed-trial-buttons button[aria-pressed="true"] {
+  border-color: var(--awb-highlight, #087f78);
+  background: var(--awb-choice, #eaf5ef);
+}
+.computed-trial-buttons span {
+  color: var(--awb-secondary, #607580);
+}
+.computed-chart-note {
+  padding: 14px 22px;
+  border-top: 1px solid var(--awb-border, #dce5e8);
+  color: var(--awb-secondary, #607580);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+.computed-chart-note p + p {
+  margin-top: 6px;
+}
+.analysis-tabs {
+  overflow-x: auto;
+}
+.analysis-tab-panel {
+  min-width: 0;
+}
+.computed-run-history .selected-row td {
+  background: var(--awb-choice, #eaf5ef);
+}
+.computed-run-history button {
+  color: var(--awb-highlight, #087f78);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .computed-trial-selector {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .computed-tradeoff .panel-heading {
+    flex-wrap: wrap;
+  }
+  .computed-tradeoff-svg {
+    min-height: 230px;
+  }
+  .computed-tradeoff-svg text {
+    font-size: 22px;
+  }
+  .computed-tradeoff-svg .computed-axis-label {
+    font-size: 23px;
+  }
+  .computed-trial-buttons button {
+    flex: 1 1 135px;
+  }
+}
