@@ -1,0 +1,7 @@
+person,age,region,diagnosis,unused
+p1,0,X,A,note
+p2,1,X,B,note
+p3,10,Y,A,note
+p4,11,Y,B,note
+p5,20,X,A,note
+p6,21,X,B,note
