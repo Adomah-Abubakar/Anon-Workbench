@@ -10,6 +10,7 @@ import math
 import time
 from collections import Counter, defaultdict
 from dataclasses import asdict
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +26,6 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 1_048_576
 MAX_COLUMNS = 16_384
 MAX_CELLS = 1_000_000
-MAX_WORK = 200_000_000
 csv.field_size_limit(MAX_BYTES)
 ROLES = {"Identifier", "Quasi-identifier", "Sensitive", "Other"}
 POLICIES = {"Unresolved", "Explicit state", "Exclude column", "Median imputation"}
@@ -40,6 +40,32 @@ def numeric(value: str) -> bool:
         return bool(value.strip()) and math.isfinite(float(value))
     except (ValueError, OverflowError):
         return False
+
+
+def ensure_numeric_precision(values, column):
+    """Reject source-value loss before preparation; leave engine arithmetic unchanged.
+
+    Integral values must be exactly representable. Non-integral decimals must
+    survive the engine's canonical decimal-to-float-to-decimal round trip.
+    This permits ordinary decimal inputs, not arbitrary-precision arithmetic.
+    """
+    checked = set()
+    for row, value in enumerate(values, 1):
+        text = str(value).strip()
+        if not text or text in checked:
+            continue
+        checked.add(text)
+        if not numeric(text):
+            continue  # Existing finite/type validation provides its own error.
+        converted = float(text)
+        try:
+            original = Decimal(text)
+            represented = Decimal.from_float(converted) if original == original.to_integral_value() else Decimal(str(converted))
+            preserved = original == represented
+        except InvalidOperation:
+            preserved = False
+        if not preserved:
+            raise ValueError(f"Numerical QID {column!r} loses precision in the current numeric engine at imported data row {row}. The source was not changed. Use suitably prepared numeric data, exclude this column, or classify it as categorical only if that matches its meaning.")
 
 
 def read_csv(content: bytes, filename: str, encoding="auto", delimiter="auto", header_row=1) -> dict:
@@ -122,10 +148,11 @@ def profile_table(content: bytes, filename: str, headers: list[str], rows: list[
             "attributes": attributes, "demo": False, "checksum": hashlib.sha256(content).hexdigest()}
 
 
-def integer(parameters: dict, name: str, lower: int, upper: int) -> int:
+def integer(parameters: dict, name: str, lower: int, upper: int | None = None) -> int:
     value = parameters.get(name)
-    if type(value) is not int or not lower <= value <= upper:
-        raise ValueError(f"{name} must be an integer between {lower} and {upper}.")
+    if type(value) is not int or value < lower or (upper is not None and value > upper):
+        bounds = f"between {lower} and {upper}" if upper is not None else f"of at least {lower}"
+        raise ValueError(f"{name} must be an integer {bounds}.")
     return value
 
 
@@ -143,17 +170,15 @@ def prepare(dataset: dict, payload: dict) -> tuple:
     if not isinstance(parameters, dict):
         raise ValueError("Supply the optimizer parameters.")
     k = integer(parameters, "k", 2, MAX_ROWS)
-    clusters = integer(parameters, "clusters", 1, 50)
-    population = integer(parameters, "population", 2, 100)
-    iterations = integer(parameters, "iterations", 1, 100)
+    clusters = integer(parameters, "clusters", 1)
+    population = integer(parameters, "population", 2)
+    iterations = integer(parameters, "iterations", 1)
     seed = integer(parameters, "seed", 0, 2**32 - 1)
     weight = parameters.get("lambda")
     if type(weight) not in (int, float) or not math.isfinite(weight) or not 0 <= weight <= 1:
         raise ValueError("lambda must be a finite number between 0 and 1.")
     if k * clusters > len(dataset["rows"]):
         raise ValueError("Necessary size condition failed: k × clusters exceeds the record count.")
-    if len(dataset["rows"]) * clusters * population * iterations > MAX_WORK:
-        raise ValueError("This trial exceeds the local work limit. Reduce clusters, population or iterations.")
     frame = pd.DataFrame(dataset["rows"], columns=source_names)
     retained, numeric_qids, categorical_qids, sensitive = [], [], [], []
     audit = []
@@ -180,6 +205,8 @@ def prepare(dataset: dict, payload: dict) -> tuple:
                           "reason": "See cell annotations in the import audit; resolve through an explicit missing-value policy or exclude this column."})
         missing = frame[name].eq("")
         count = int(missing.sum())
+        if role == "Quasi-identifier" and kind == "Numerical":
+            ensure_numeric_precision(frame[name], name)
         if count:
             if policy == "Explicit state" and (kind == "Categorical" or role == "Sensitive"):
                 state = "__MISSING__"
@@ -210,8 +237,6 @@ def prepare(dataset: dict, payload: dict) -> tuple:
     # Keep source column order and release only explicitly classified QIDs/SAs.
     retained = [name for name in source_names if name in retained]
     schema = MOOBAMSchema(tuple(numeric_qids), tuple(categorical_qids), tuple(sensitive))
-    if len(frame) * clusters * len(schema.protected_columns) > 10_000_000:
-        raise ValueError("This trial exceeds the local distance-array limit. Reduce rows, protected columns or clusters.")
     configuration = MOOBAMConfig(k, clusters, float(weight))
     model = MOOBAMFormulation(frame.loc[:, retained], schema, configuration)
     if not math.isfinite(model.original_deviation) or model.original_deviation <= 0:
@@ -279,7 +304,7 @@ def execute(dataset: dict, payload: dict, progress) -> tuple[dict, bytes]:
         "seconds": time.monotonic() - start,
         "validation": {"membership_valid": True, "metrics_recomputed": True, "released_k_valid": True,
                        "sensitive_values_preserved_after_preparation": True, "release_approval": False},
-        "limitations": ["This is one bounded stochastic trial, not a proof of optimality or release approval.",
+        "limitations": ["This is one stochastic trial, not a proof of optimality or release approval.",
                         "Only QIDs and sensitive attributes are released; Identifier, Other and excluded columns are removed.",
                         "No numerical scaling is applied. Numeric units influence the squared-distance objective.",
                         "Review residual disclosure risks and governance before sharing. CSV values may contain spreadsheet formulas; open untrusted CSV as text."],
