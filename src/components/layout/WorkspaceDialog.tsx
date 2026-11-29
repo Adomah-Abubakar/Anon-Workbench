@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { useWorkspace } from "../../app/WorkspaceContext";
 import { CandidateDetails } from "../../features/demo/CandidateDetails";
 import { AppearancePanel } from "../../features/appearance/AppearancePanel";
+import { RetentionSettings } from "../../features/projects/RetentionSettings";
 export function WorkspaceDialog() {
-  const { modal, setModal, retention, setRetention, busy, go, restoreDemo } =
+  const { modal, setModal, busy, go, restoreDemo } =
     useWorkspace();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -61,11 +62,11 @@ export function WorkspaceDialog() {
             </p>
             <p>
               Real CSV and Excel uploads are sent to the local Python service
-              and held in process memory. Inactive datasets expire after one
-              hour (purged on the next API request); restarting the service
-              clears all uploads and runs. Refreshing the page clears interface
-              state, not server memory. This prototype is not approved for
-              public hosting.
+              and held in process memory. Configuration and successful/failed trial evidence
+              survive refresh and restart in SQLite. Upload inactivity and CSV retention
+              default to 12 hours and can be configured below. A restart clears records and CSVs,
+              not saved reports. Open a saved project to view its analyses; re-upload only to inspect data or run again. This prototype is not
+              approved for public hosting.
             </p>
             <Button
               variant="outline"
@@ -81,26 +82,15 @@ export function WorkspaceDialog() {
           <div className="modal-copy">
             <p>
               Local Flask connection, with session-scoped in-memory uploads and
-              runs. No accounts, persistent database or hosted access is
-              configured. The button below forgets the active upload and its
-              completed runs, then restores the synthetic demo.
+              CSV files. SQLite saves your latest configuration and each accepted trial's
+              submitted settings, outcome and analysis. Raw records and CSV contents
+              are not stored in SQLite. Forgetting the upload clears its in-memory
+              CSVs but keeps saved analyses. Deleting a project also deletes its saved trial reports.
             </p>
             <Button variant="outline" onPress={() => setModal("appearance")}>
               Customize appearance
             </Button>
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={retention}
-                onChange={(e) => setRetention(e.target.checked)}
-              />
-              Remember that this is a preview
-            </label>
-            <p>
-              {retention
-                ? "Acknowledged for this session. No dataset persistence is enabled."
-                : "Uploaded records are never written to localStorage."}
-            </p>
+            <RetentionSettings />
             <Button variant="outline" isDisabled={busy} onPress={restoreDemo}>
               Forget upload & restore demo
             </Button>

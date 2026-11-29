@@ -7,6 +7,7 @@ import { download } from "../../data";
 export function PageHeading() {
   const { page, dataset, reports, selectedRun, candidate, go, exportConfig } =
     useWorkspace();
+  const selectedReport = reports.find(r => r.run_id === selectedRun);
 
   return (
     <div className="page-heading">
@@ -47,31 +48,30 @@ export function PageHeading() {
                           objective:
                             candidate.il - candidate.lambda * candidate.entropy,
                         }
-                      : (reports.find((r) => r.run_id === selectedRun) ??
-                          reports.at(-1)),
+                      : selectedReport,
                     null,
                     2,
                   ),
                 )
               }
-              isDisabled={!dataset.demo && !reports.length}
+              isDisabled={!dataset.demo && !selectedReport}
             >
               <Download size={16} />
               Export analysis
             </Button>
             <Button
               onPress={() => go("Finalize & Download")}
-              isDisabled={!dataset.demo && !reports.length}
+              isDisabled={!dataset.demo && !selectedReport}
             >
               Review selection
             </Button>
           </>
-        ) : (
+        ) : !dataset.metadata_only && (!!dataset.id || dataset.demo) ? (
           <Button variant="outline" onPress={exportConfig}>
             <Download size={16} />
             Export settings
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

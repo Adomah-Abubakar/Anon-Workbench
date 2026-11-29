@@ -1,9 +1,8 @@
 import { ChevronRight, CircleHelp, Menu, Palette } from "lucide-react";
 import { useWorkspace } from "../../app/WorkspaceContext";
-import { Badge } from "../ui";
 
 export function Topbar() {
-  const { page, dataset, setModal, setMobileNav, backend } = useWorkspace();
+  const { page, dataset, setModal, setMobileNav } = useWorkspace();
 
   return (
     <header className="topbar">
@@ -22,13 +21,7 @@ export function Topbar() {
         <strong>{page === "Finalize & Download" ? "Finalize" : page}</strong>
       </div>
       <div className="topbar-right">
-        <Badge tone={backend === "online" ? "green" : "amber"}>
-          {backend === "online"
-            ? "Python connected"
-            : backend === "checking"
-              ? "Checking Python…"
-              : "Python offline"}
-        </Badge>
+        <span className="local-workspace-label">Local workspace</span>
         <button
           className="appearance-trigger"
           aria-label="Change appearance"
@@ -44,7 +37,6 @@ export function Topbar() {
         >
           <CircleHelp size={18} />
         </button>
-        <span className="avatar">R</span>
       </div>
     </header>
   );

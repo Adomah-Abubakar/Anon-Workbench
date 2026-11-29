@@ -3,7 +3,8 @@ import { useWorkspace } from "../app/WorkspaceContext";
 import { Panel } from "./ui";
 
 export function WorkspaceStats() {
-  const { dataset, reports, qids, sas } = useWorkspace();
+  const { dataset, reports, qids, sas, ledger, pendingProject, page, selectedRun } = useWorkspace();
+  const analyzed = page === "Analysis" ? reports.find(r => r.run_id === selectedRun) : undefined;
 
   return (
     <div className="stat-grid">
@@ -11,7 +12,7 @@ export function WorkspaceStats() {
         {
           icon: Database,
           name: "Records",
-          value: dataset.rows.length.toLocaleString(),
+          value: (analyzed?.records ?? dataset.record_count ?? dataset.rows.length).toLocaleString(),
           detail: dataset.demo
             ? "Synthetic demonstration dataset"
             : dataset.name,
@@ -19,19 +20,19 @@ export function WorkspaceStats() {
         {
           icon: Layers3,
           name: "Quasi-identifiers",
-          value: qids.length,
+          value: analyzed ? analyzed.configuration.attributes.filter(a => a.role === "Quasi-identifier").length : dataset.metadata_only ? pendingProject?.draft.attributes.filter(a => a.role === "Quasi-identifier").length ?? "—" : qids.length,
           detail: "Attributes to transform",
         },
         {
           icon: LockKeyhole,
           name: "Sensitive attributes",
-          value: sas.length,
+          value: analyzed ? analyzed.configuration.attributes.filter(a => a.role === "Sensitive").length : dataset.metadata_only ? pendingProject?.draft.attributes.filter(a => a.role === "Sensitive").length ?? "—" : sas.length,
           detail: "Attributes to protect",
         },
         {
           icon: FlaskConical,
           name: "Trial results",
-          value: dataset.demo ? "6" : String(reports.length),
+          value: dataset.demo ? "6" : String(ledger?.trials.filter(t => t.status === "completed").length ?? reports.length),
           detail: dataset.demo
             ? "Illustrative candidates"
             : "Computed by Python",

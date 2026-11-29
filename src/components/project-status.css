@@ -1,0 +1,21 @@
+.project-status { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; background: var(--awb-surface); border: 1px solid var(--awb-border); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; color: var(--awb-text); }
+.project-status-main { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; min-width: 0; }
+.project-status-main > svg { flex: none; color: var(--awb-highlight); }
+.project-status-main > div { min-width: 0; }
+.project-status-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; }
+.project-status-main span { display: block; margin-top: 3px; font-size: .75rem; color: var(--awb-secondary); }
+.project-status-facts, .project-status-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.project-status-facts > span { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--awb-secondary); }
+.connection-pill i { width: 7px; height: 7px; border-radius: 50%; background: #b7791f; }
+.connection-pill.online i { background: #139b78; }
+.project-status-actions .button { min-height: 32px; font-size: .75rem; padding: 6px 10px; }
+.project-status-details { flex-basis: 100%; font-size: .75rem; color: var(--awb-secondary); }
+.project-status-details summary { cursor: pointer; width: fit-content; }
+.project-status-details p { margin-top: 8px; line-height: 1.65; max-width: 90ch; }
+.project-status-error { flex-basis: 100%; border-left: 3px solid #b7791f; padding: 8px 12px; color: #9a5b07; font-size: .875rem; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .project-status-error { color: #f0c887; }
+.local-workspace-label { font-size: .75rem; color: var(--awb-secondary); }
+.project-picker > span:nth-child(2) { min-width: 0; flex: 1; }
+.project-picker strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .project-status-main { flex-basis: 100%; } .project-status-facts, .project-status-actions { width: 100%; } }
+@media (max-width: 550px) { .local-workspace-label { display: none; } }

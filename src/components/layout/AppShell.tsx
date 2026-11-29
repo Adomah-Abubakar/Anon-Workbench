@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useWorkspace } from "../../app/WorkspaceContext";
-import { DatasetBanner } from "../DatasetBanner";
+import { ProjectStatus } from "../ProjectStatus";
 import { WorkspaceNotifications } from "../WorkspaceNotifications";
 import { Footer } from "./Footer";
 import { PageHeading } from "./PageHeading";
@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar />
         <main>
           <PageHeading />
-          <DatasetBanner />
+          <ProjectStatus />
           <WorkspaceNotifications />
           {children}
           <Footer />

@@ -1,6 +1,5 @@
 import {
   ArrowUpRight,
-  CheckCircle2,
   ChevronDown,
   CircleHelp,
   FolderOpen,
@@ -37,9 +36,9 @@ export function Sidebar() {
           <FolderOpen size={17} />
         </span>
         <span>
-          <strong>Research project</strong>
+          <strong title={dataset.name}>{dataset.id || dataset.metadata_only || dataset.demo ? dataset.name : "No project open"}</strong>
           <small>
-            {dataset.demo ? "Demo workspace" : "Local Python session"}
+            {dataset.demo ? "Illustrative demo" : dataset.metadata_only ? "Saved project" : dataset.id ? "Local Python session" : "Create or open a project"}
           </small>
         </span>
         <ChevronDown size={15} />
@@ -48,17 +47,15 @@ export function Sidebar() {
         ANONYMIZATION WORKFLOW
       </div>
       <nav aria-label="Project workflow">
-        {steps.map((step, i) => (
+        {steps.map((step) => (
           <button
             key={step.name}
             className={`nav-item ${page === step.name ? "active" : ""}`}
+            aria-current={page === step.name ? "step" : undefined}
             onClick={() => go(step.name)}
           >
             <step.icon size={18} />
             <span>{step.name}</span>
-            {i > 0 && i < 4 && dataset.demo && (
-              <CheckCircle2 className="nav-check" size={15} />
-            )}
           </button>
         ))}
       </nav>
