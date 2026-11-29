@@ -74,7 +74,9 @@ class WorkbenchAPITests(unittest.TestCase):
     def test_parameters_and_schema_validated_on_server(self):
         data = self.upload()
         path = f"/api/datasets/{data['id']}/runs"
-        for overrides in ({"k": 4}, {"seed": True}, {"iterations": 101}, {"population": 1000}, {"lambda": float("nan")}, {"clusters": 1.5}):
+        for overrides in ({"k": 4}, {"seed": True}, {"iterations": 0}, {"iterations": 1.5}, {"iterations": True},
+                          {"population": 1}, {"population": 2.5}, {"population": True},
+                          {"lambda": float("nan")}, {"clusters": 1.5}, {"clusters": 0}):
             self.assertEqual(self.client.post(path, json=self.payload(data, **overrides)).status_code, 400)
         invalid = self.payload(data)
         invalid["schema_confirmed"] = False
@@ -137,7 +139,10 @@ class WorkbenchAPITests(unittest.TestCase):
         self.assertEqual(other.get(f"/api/runs/{identifier}").status_code, 404)
         self.assertEqual(other.get(f"/api/artifacts/{artifact}/anonymized.csv").status_code, 404)
         self.assertEqual(self.client.delete(f"/api/datasets/{data['id']}").status_code, 204)
-        self.assertEqual(self.client.get(f"/api/runs/{identifier}").status_code, 404)
+        saved = self.client.get(f"/api/runs/{identifier}")
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json["status"], "completed")
+        self.assertFalse(saved.json["csv_available"])
 
     def test_failed_optimizer_does_not_produce_downloads(self):
         data = self.upload()
@@ -170,7 +175,7 @@ class WorkbenchAPITests(unittest.TestCase):
         _, _, _, snapshot = prepare(data, payload)
         self.assertEqual(snapshot["attributes"][1]["missing"], 0)
         self.assertEqual(snapshot["attributes"][1]["distinct"], 6)
-        self.app.extensions["workbench"]["datasets"][data["id"]]["created"] = time.time() - 3601
+        self.app.extensions["workbench"]["datasets"][data["id"]]["last_access"] = time.time() - 12 * 3600 - 1
         self.client.get("/api/health")
         self.assertEqual(self.client.post(f"/api/datasets/{data['id']}/validate", json=payload).status_code, 404)
 

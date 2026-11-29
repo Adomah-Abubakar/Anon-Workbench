@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from importlib.metadata import version
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -237,11 +238,15 @@ class PRTIDataTests(unittest.TestCase):
         pins = dict(requirement.split("==", maxsplit=1) for requirement in requirements)
         environment = PRTIAnonymizationRunner._runtime_environment()
 
-        self.assertEqual(
-            set(pins), {"numpy", "pandas", "scipy", "xlrd", "openpyxl"}
-        )
+        scientific_packages = {"numpy", "pandas", "scipy", "xlrd", "openpyxl"}
+        self.assertEqual(set(pins), scientific_packages | {"Flask"})
         self.assertTrue(environment["python"].startswith("3.12."))
-        self.assertEqual(environment["packages"], pins)
+        self.assertEqual(
+            environment["packages"],
+            {package: pins[package] for package in scientific_packages},
+        )
+        self.assertEqual(version("Flask"), pins["Flask"])
+        self.assertFalse(requirements_path.with_name("requirements-web.txt").exists())
 
         provenance = PRTIAnonymizationRunner._paper_provenance()
         self.assertEqual(provenance["paper_identifier"], "arXiv:2501.01002v2")

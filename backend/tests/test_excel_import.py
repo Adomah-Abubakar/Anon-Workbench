@@ -238,7 +238,7 @@ class ExcelAPITests(unittest.TestCase):
         self.assertEqual(other.delete(path).status_code, 404)
         self.assertEqual(other.post(path + "/preview", json={}).status_code, 404)
         self.assertEqual(other.post(path + "/import", json={}).status_code, 404)
-        self.app.extensions["workbench"]["workbooks"][identifier]["created"] -= 3601
+        self.app.extensions["workbench"]["workbooks"][identifier]["last_access"] -= 12 * 3600 + 1
         self.assertEqual(self.client.delete(path).status_code, 404)
         identifier = self.upload()
         self.assertEqual(self.client.delete(f"/api/workbooks/{identifier}").status_code, 204)

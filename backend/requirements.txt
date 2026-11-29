@@ -1,0 +1,8 @@
+# AnonWorkbench backend: scientific engine, CSV/Excel import and Flask API.
+# Tested with Python 3.12. Existing scientific dependency pins are unchanged.
+numpy==2.5.2
+pandas==3.0.5
+scipy==1.18.1
+xlrd==2.0.2
+openpyxl==3.1.5
+Flask==3.1.3
