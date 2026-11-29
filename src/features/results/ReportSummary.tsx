@@ -1,4 +1,4 @@
-import type { RunReport } from "../../api";
+import type { RunReport, TrialPlot } from "../../api";
 import { TrialSelector } from "./TrialSelector";
 export function ReportSummary({
   report,
@@ -7,7 +7,7 @@ export function ReportSummary({
   finalize,
 }: {
   report: RunReport;
-  reports: RunReport[];
+  reports: TrialPlot[];
   onSelect: (id: string) => void;
   finalize: boolean;
 }) {

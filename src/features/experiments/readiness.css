@@ -1,0 +1,11 @@
+.readiness-content { padding: 0 22px 22px; }
+.readiness-list { list-style: none; padding: 0; margin: 0 0 18px; }
+.readiness-list li { padding: 14px 0; border-bottom: 1px solid var(--awb-border); }
+.readiness-list li > div { display: flex; align-items: center; gap: 9px; font-size: .875rem; color: var(--awb-text); }
+.readiness-list li > div > span { color: #a06508; font-weight: 750; }
+.readiness-list li[data-ready="true"] > div > span { color: var(--awb-highlight); }
+.readiness-list small { margin-left: auto; color: var(--awb-secondary); font-size: .75rem; white-space: nowrap; }
+.readiness-list p { font-size: .8rem; line-height: 1.65; color: var(--awb-secondary); margin: 7px 0; overflow-wrap: anywhere; }
+.readiness-list .button { font-size: .75rem; min-height: 30px; }
+.readiness-actions { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+@media (max-width: 760px) { .readiness-content { padding: 0 14px 16px; } }

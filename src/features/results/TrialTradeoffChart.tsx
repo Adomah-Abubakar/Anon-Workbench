@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { RunReport } from "../../api";
+import type { TrialPlot } from "../../api";
 import { buildTradeoff } from "./tradeoff";
 import "./results.css";
 
@@ -8,8 +8,8 @@ export function TrialTradeoffChart({
   selected,
   onSelect,
 }: {
-  reports: RunReport[];
-  selected: RunReport;
+  reports: TrialPlot[];
+  selected: TrialPlot;
   onSelect: (id: string) => void;
 }) {
   const titleId = useId();

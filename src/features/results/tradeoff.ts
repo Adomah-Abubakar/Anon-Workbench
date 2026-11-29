@@ -1,14 +1,16 @@
-import type { RunReport } from "../../api";
+import type { TrialPlot } from "../../api";
 
-export function buildTradeoff(reports: RunReport[], selected: RunReport) {
+export function buildTradeoff(reports: TrialPlot[], selected: TrialPlot) {
   // Different lambda weights are allowed on the plot, but objectives are never ranked.
   const schema = JSON.stringify(selected.configuration.attributes);
   const points = reports.flatMap((report, index) => {
+    const sameInput = report.comparison_key && selected.comparison_key
+      ? report.comparison_key === selected.comparison_key
+      : report.dataset_id === selected.dataset_id && JSON.stringify(report.configuration.attributes) === schema;
     if (
-      report.dataset_id !== selected.dataset_id ||
+      !sameInput ||
       report.source_sha256 !== selected.source_sha256 ||
       report.records !== selected.records ||
-      JSON.stringify(report.configuration.attributes) !== schema ||
       report.records <= 0 ||
       !Number.isFinite(report.metrics.information_loss) ||
       report.metrics.information_loss < 0 ||
@@ -20,7 +22,7 @@ export function buildTradeoff(reports: RunReport[], selected: RunReport) {
     return [
       {
         report,
-        trial: index + 1,
+        trial: report.trial_number ?? index + 1,
         il: report.metrics.information_loss,
         exposure:
           (100 * report.privacy.homogeneity_attack_records) / report.records,

@@ -1,0 +1,26 @@
+.trial-comparison { margin-bottom: 20px; }
+.trial-comparison > summary { cursor: pointer; padding: 18px 22px; font-size: .95rem; font-weight: 600; color: var(--awb-text); }
+.trial-comparison-content { padding: 0 22px 22px; }
+.trial-comparison-content p { font-size: .875rem; color: var(--awb-secondary); line-height: 1.65; margin-bottom: 14px; }
+.comparison-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.comparison-pickers select, .history-filters select, .history-filters input { min-height: 38px; border: 1px solid var(--awb-border); background: var(--awb-surface); color: var(--awb-text); border-radius: 7px; padding: 8px 10px; width: 100%; }
+.comparison-table { margin-bottom: 16px; }
+.comparison-table th[scope="row"] { white-space: normal; min-width: 180px; }
+.trial-comparison-content p.comparison-warning { color: #925200; }
+:root[data-theme="dark"] .trial-comparison-content p.comparison-warning { color: #f0c887; }
+.history-filters { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; align-items: flex-end; }
+.history-filters .field { min-width: 180px; flex: 1 1 180px; }
+.history-detail { max-width: 430px; white-space: normal; min-width: 140px; }
+.history-detail summary { cursor: pointer; color: var(--awb-highlight); }
+.history-detail p { line-height: 1.6; margin: 8px 0; color: var(--awb-secondary); overflow-wrap: anywhere; }
+.history-detail .history-actions { margin-top: 12px; }
+.project-exports { margin: 20px 0; }
+.export-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; padding: 0 22px 22px; }
+.export-choice-grid > div { padding: 16px; border: 1px solid var(--awb-border); border-radius: 8px; }
+.export-choice-grid h3 { font-size: .95rem; color: var(--awb-text); }
+.export-choice-grid p, .export-footnote { color: var(--awb-secondary); font-size: .8rem; line-height: 1.65; margin: 10px 0 14px; }
+.export-choice-grid .button-row { flex-wrap: wrap; }
+.export-footnote { padding: 0 22px 18px; margin: 0; }
+.download-trial-identity { padding: 14px; border: 1px solid var(--awb-border); border-radius: 8px; font-size: .875rem; color: var(--awb-text); margin: 12px 0; overflow-wrap: anywhere; }
+.download-trial-identity small { display: block; color: var(--awb-secondary); margin-top: 6px; }
+@media (max-width: 760px) { .comparison-pickers { grid-template-columns: 1fr; } .trial-comparison-content { padding: 0 14px 16px; } }

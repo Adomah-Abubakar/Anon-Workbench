@@ -12,10 +12,15 @@ export function useExcelImport({
   setUploading,
   setNotice,
   acceptDataset,
+  savedImport,
 }: {
   setUploading: (value: boolean) => void;
   setNotice: (value: string) => void;
-  acceptDataset: (dataset: Dataset) => void;
+  acceptDataset: (dataset: Dataset) => void | string | Promise<void | string>;
+  savedImport?: Pick<
+    NonNullable<Dataset["source_import"]>,
+    "worksheet" | "header_row"
+  >;
 }) {
   const [workbook, setWorkbook] = useState<WorkbookInfo | null>(null);
   const [worksheet, setWorksheet] = useState("");
@@ -46,9 +51,14 @@ export function useExcelImport({
     await cancelExcel();
     const info = await inspectWorkbook(file);
     setWorkbook(info);
-    setWorksheet((info.sheets.find((s) => !s.hidden) ?? info.sheets[0]).name);
-    setHeaderRow("1");
-    setNoColumnNames(false);
+    setWorksheet(
+      savedImport?.worksheet &&
+        info.sheets.some((s) => s.name === savedImport.worksheet)
+        ? savedImport.worksheet
+        : (info.sheets.find((s) => !s.hidden) ?? info.sheets[0]).name,
+    );
+    setHeaderRow(String(savedImport?.header_row || 1));
+    setNoColumnNames(savedImport?.header_row === 0);
     setNotice(
       "Workbook opened. Choose a worksheet and the row containing column names, then preview. Your active dataset is unchanged.",
     );
@@ -93,12 +103,15 @@ export function useExcelImport({
       );
       setWorkbook(null);
       resetPreview();
-      acceptDataset(data);
+      const restoredNotice = await acceptDataset(data);
       setNotice(
-        `Imported worksheet “${worksheet}” from ${data.name}. Review attribute types, roles and missing-value policies before running.`,
+        restoredNotice ?? `Imported worksheet “${worksheet}” from ${data.name}. Review attribute types, roles and missing-value policies before running.`,
       );
     } catch (error) {
       setExcelError(
+        error instanceof Error ? error.message : "Worksheet import failed.",
+      );
+      setNotice(
         error instanceof Error ? error.message : "Worksheet import failed.",
       );
     } finally {

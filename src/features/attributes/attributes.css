@@ -1,0 +1,22 @@
+.attribute-toolbar { padding: 16px 20px; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; border-top: 1px solid var(--awb-border); }
+.attribute-toolbar .field, .bulk-classification .field { min-width: 150px; }
+.attribute-toolbar .attribute-search { flex: 1 1 230px; }
+.attribute-toolbar .check-label { margin-bottom: 8px; color: var(--awb-secondary); font-size: .8rem; }
+.attribute-toolbar :is(input[type="search"], select), .bulk-classification select, .demo-preview-summary select { border: 1px solid var(--awb-border); background: var(--awb-surface); color: var(--awb-text); border-radius: 7px; min-height: 38px; padding: 8px 10px; width: 100%; }
+.attribute-selection-hint { padding: 0 20px 14px; font-size: .8rem; color: var(--awb-secondary); }
+.bulk-classification { padding: 16px 20px; margin: 0 16px 16px; border: 1px solid var(--awb-border); border-radius: 9px; background: var(--awb-choice); display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.bulk-classification > strong { align-self: center; font-size: .875rem; color: var(--awb-text); }
+.bulk-classification > p { flex-basis: 100%; font-size: .8rem; color: var(--awb-secondary); line-height: 1.6; }
+.attribute-scroll { max-height: 58vh; overflow: auto; scrollbar-gutter: stable; }
+.attribute-register .attribute-table { border-collapse: separate; border-spacing: 0; min-width: 690px; }
+.attribute-register .attribute-table thead th { position: sticky; top: 0; z-index: 2; background: var(--awb-surface); color: var(--awb-secondary); box-shadow: 0 1px 0 var(--awb-border); }
+.attribute-register .attribute-table tbody th { background: transparent; border-top: 0; color: var(--awb-text); font-size: .875rem; font-weight: 550; white-space: normal; overflow-wrap: anywhere; min-width: 160px; max-width: 300px; }
+.attribute-register .attribute-table :is(th, td):first-child { width: 44px; }
+.attribute-register .attribute-table .selected-row th { background: var(--awb-choice); }
+.attribute-pagination { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--awb-border); font-size: .8rem; color: var(--awb-secondary); }
+.attribute-pagination .button-row { align-items: center; flex-wrap: wrap; }
+.attribute-pagination .button { font-size: .8rem; }
+.attribute-empty { padding: 28px !important; text-align: center; white-space: normal; }
+.attribute-review-footer { position: sticky; bottom: 12px; z-index: 4; background: var(--awb-surface); border-color: var(--awb-border); box-shadow: 0 3px 20px #00000012; }
+.attribute-review-footer > span { color: var(--awb-secondary); }
+@media (max-width: 760px) { .attribute-toolbar { padding: 14px; } .attribute-toolbar .field { flex: 1 1 150px; } .bulk-classification .field { flex: 1 1 150px; } .attribute-review-footer { bottom: 4px; flex-wrap: wrap; } .attribute-scroll { max-height: 52vh; } }

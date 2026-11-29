@@ -1,4 +1,4 @@
-import type { RunReport } from "../../api";
+import type { RunReport, TrialPlot } from "../../api";
 
 export function TrialSelector({
   report,
@@ -6,7 +6,7 @@ export function TrialSelector({
   onSelect,
 }: {
   report: RunReport;
-  reports: RunReport[];
+  reports: TrialPlot[];
   onSelect: (id: string) => void;
 }) {
   return (
@@ -20,7 +20,7 @@ export function TrialSelector({
         >
           {reports.map((run, index) => (
             <option key={run.run_id} value={run.run_id}>
-              Trial {index + 1} · k={run.configuration.parameters.k}, C=
+              Trial {run.trial_number ?? index + 1} · k={run.configuration.parameters.k}, C=
               {run.configuration.parameters.clusters}, λ=
               {run.configuration.parameters.lambda}
             </option>
