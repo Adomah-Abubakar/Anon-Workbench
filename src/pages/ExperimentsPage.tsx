@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useWorkspace } from "../app/WorkspaceContext";
 import { Panel } from "../components/ui";
+import { AwaitDataset } from "../features/dataset/AwaitDataset";
+import { RunReadiness } from "../features/experiments/RunReadiness";
 
 export function ExperimentsPage() {
   const {
@@ -26,8 +28,26 @@ export function ExperimentsPage() {
     runTrial,
   } = useWorkspace();
 
+  if (dataset.metadata_only || !dataset.rows.length) return <AwaitDataset />;
   return (
     <>
+      <div
+        className="context-callout"
+        role="note"
+        aria-label="Local execution resources"
+      >
+        <AlertCircle size={20} />
+        <div>
+          <strong>Local execution — no fixed trial-size caps</strong>
+          <p>
+            Clusters, swarm population and iterations are your choice, subject
+            to valid inputs and k × C ≤ n. Large trials can take a long time,
+            consume substantial CPU and memory, or fail if your machine runs out
+            of resources. Save your configuration or download a backup before a
+            large run, and keep Python running until it finishes.
+          </p>
+        </div>
+      </div>
       <div className="experiment-grid">
         <Panel>
           <div className="panel-heading">
@@ -79,6 +99,7 @@ export function ExperimentsPage() {
               <label className="field" key={key}>
                 <span>{label}</span>
                 <input
+                  disabled={busy}
                   type="number"
                   aria-label={String(label)}
                   value={
@@ -100,97 +121,7 @@ export function ExperimentsPage() {
             ))}
           </div>
         </Panel>
-        <Panel className="run-summary">
-          <div className="panel-heading">
-            <h2>Before you run</h2>
-            <Activity size={19} />
-          </div>
-          <dl className="metrics">
-            <div>
-              <dt>Dataset records</dt>
-              <dd>{dataset.rows.length.toLocaleString()}</dd>
-            </div>
-            <div>
-              <dt>Required minimum (k × C)</dt>
-              <dd>
-                {Number.isFinite(config.k * config.clusters)
-                  ? config.k * config.clusters
-                  : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>Evaluation budget</dt>
-              <dd>
-                {Number.isFinite(config.population * config.iterations)
-                  ? (config.population * config.iterations).toLocaleString()
-                  : "—"}
-              </dd>
-            </div>
-          </dl>
-          {errors.length ? (
-            <div className="validation-errors">
-              {errors.map((e) => (
-                <p key={e}>
-                  <AlertCircle size={15} />
-                  {e}
-                </p>
-              ))}
-            </div>
-          ) : (
-            <div className="inline-success">
-              <CheckCircle2 size={17} />
-              Necessary size condition satisfied
-            </div>
-          )}
-          <div className="backend-status">
-            <span className="status-dot" />
-            <div>
-              <strong>
-                {backend === "online"
-                  ? "Python backend connected"
-                  : "Python backend unavailable"}
-              </strong>
-              <p>
-                {dataset.demo
-                  ? "Upload a CSV or import an Excel worksheet to compute real results; the design demo does not execute the optimizer."
-                  : "Trials run in one bounded local worker. Identifiers and unclassified columns are not released."}
-              </p>
-            </div>
-          </div>
-          {!confirmed && (
-            <p className="fineprint">Confirm attribute roles before running.</p>
-          )}
-          {!!unresolved.length && (
-            <p className="fineprint">
-              Resolve missing-value policies before running.
-            </p>
-          )}
-          <Button
-            isDisabled={
-              busy ||
-              backend !== "online" ||
-              dataset.demo ||
-              !confirmed ||
-              !!errors.length ||
-              !!unresolved.filter(
-                (a) => a.role === "Quasi-identifier" || a.role === "Sensitive",
-              ).length
-            }
-            onPress={runTrial}
-            className="full-width"
-          >
-            {busy ? "Trial or upload in progress…" : "Run anonymization trial"}
-          </Button>
-          <Button
-            variant="outline"
-            className="full-width"
-            isDisabled={!!errors.length || !qids.length || !sas.length}
-            onPress={exportConfig}
-          >
-            <Download size={16} />
-            Export configuration
-          </Button>
-        </Panel>
+        <RunReadiness />
       </div>
       <div className="context-callout">
         <ShieldCheck size={20} />

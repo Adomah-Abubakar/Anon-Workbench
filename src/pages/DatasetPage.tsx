@@ -7,7 +7,8 @@ import { DataPreview } from "../features/dataset/DataPreview";
 import { ExcelImport } from "../features/dataset/ExcelImport";
 import { CsvImportSettings } from "../features/dataset/CsvImportSettings";
 export function DatasetPage() {
-  const { backend, uploading, busy, go, loadFile, workbook } = useWorkspace();
+  const { dataset, backend, uploading, busy, go, loadFile, workbook, pendingProject } =
+    useWorkspace();
   const fileRef = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -53,7 +54,7 @@ export function DatasetPage() {
       </div>
       <CsvImportSettings />
       <ExcelImport />
-      {!workbook && (
+      {!workbook && !pendingProject && dataset.attributes.length > 0 && (
         <>
           <WorkspaceStats />
           <DataPreview />

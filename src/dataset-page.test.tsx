@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DatasetPage } from "./pages/DatasetPage";
 
 const workspace = vi.hoisted(() => ({
+  dataset: { attributes: [{}] },
   workbook: null as null | { id: string },
   backend: "online",
   uploading: false,
@@ -29,9 +30,17 @@ vi.mock("./features/dataset/CsvImportSettings", () => ({
 
 describe("dataset page import boundary", () => {
   beforeEach(() => {
+    workspace.dataset = { attributes: [{}] };
     workspace.workbook = null;
     workspace.excelPreview = null;
     workspace.excelError = "";
+  });
+  it("does not show statistics or a fake preview before a dataset is imported", () => {
+    workspace.dataset = { attributes: [] };
+    const html = renderToStaticMarkup(<DatasetPage />);
+    expect(html).toContain("Choose CSV or Excel");
+    expect(html).not.toContain("Active dataset statistics");
+    expect(html).not.toContain("Active dataset preview");
   });
   it("shows active dataset cards, preview and classification when no import is pending", () => {
     const html = renderToStaticMarkup(<DatasetPage />);

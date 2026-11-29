@@ -39,7 +39,7 @@ export function useTrialPolling({
           setNotice(
             "Python trial completed. These metrics were computed from your prepared dataset; review the evidence before downloading.",
           );
-        } else if (result.status === "failed") {
+        } else if (result.status === "failed" || result.status === "interrupted") {
           setNotice(result.error ?? "The optimizer did not produce a result.");
         } else timer = setTimeout(poll, 600);
       } catch (cause) {

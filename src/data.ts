@@ -9,6 +9,8 @@ export type Attribute = {
     "Unresolved" | "Explicit state" | "Exclude column" | "Median imputation";
 };
 export type Dataset = {
+  metadata_only?: boolean;
+  record_count?: number;
   id?: string;
   checksum?: string;
   source_import?: {
@@ -50,6 +52,9 @@ export type Candidate = {
   minimum: number;
   seconds: number;
 };
+export function emptyDataset(): Dataset {
+  return { name: "No project open", rows: [], attributes: [], demo: false };
+}
 export const candidates: Candidate[] = [
   {
     id: "C04",

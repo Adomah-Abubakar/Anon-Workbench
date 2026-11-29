@@ -13,22 +13,24 @@ import { AnalysisPage } from "./pages/AnalysisPage";
 import { FinalizePage } from "./pages/FinalizePage";
 
 describe("componentized workflow", () => {
-  it("composes the application shell and initial analysis page", () => {
+  it("starts with Overview and does not substitute illustrative records or metrics", () => {
     const html = renderToStaticMarkup(<App />);
-    expect(html).toContain("Configuration analysis");
+    expect(html).toContain("Your anonymization workspace");
     expect(html).toContain('aria-label="Project workflow"');
-    expect(html).toContain("Illustrative data");
-    expect(html).toContain("Privacy–utility trade-off");
+    expect(html).toContain("New project");
+    expect(html).toContain("Explore demo");
+    expect(html).not.toContain("Privacy–utility trade-off");
+    expect(html).not.toContain("2400");
   });
 
   it.each([
-    [OverviewPage, "Your next steps"],
-    [DatasetPage, "Data preview"],
-    [AttributesPage, "Attribute register"],
-    [PreparationPage, "Missing-value policies"],
-    [ExperimentsPage, "MO-OBAM configuration"],
-    [AnalysisPage, "Candidate configurations"],
-    [FinalizePage, "Download center"],
+    [OverviewPage, "Your next step"],
+    [DatasetPage, "Choose CSV or Excel"],
+    [AttributesPage, "Load a dataset to classify attributes"],
+    [PreparationPage, "Choose a dataset to continue"],
+    [ExperimentsPage, "Choose a dataset to continue"],
+    [AnalysisPage, "No completed trial selected"],
+    [FinalizePage, "No completed trial selected"],
   ] as const)("renders %s with shared workspace state", (Page, expected) => {
     const html = renderToStaticMarkup(
       <WorkspaceProvider>
@@ -127,7 +129,7 @@ describe("computed-result component boundaries", () => {
         tab="Comparison"
       />,
     );
-    expect(html).toContain("No scientific results");
+    expect(html).toContain("No completed trial selected");
     expect(html).not.toContain("Real computation");
   });
   it.each([
