@@ -1,15 +1,16 @@
-import type { ComponentType } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { AppearanceProvider } from "./app/AppearanceContext";
 import { WorkspaceProvider, useWorkspace } from "./app/WorkspaceContext";
 import type { WorkflowPage } from "./app/workflow";
 import { AppShell } from "./components/layout/AppShell";
-import { AnalysisPage } from "./pages/AnalysisPage";
 import { AttributesPage } from "./pages/AttributesPage";
 import { DatasetPage } from "./pages/DatasetPage";
 import { ExperimentsPage } from "./pages/ExperimentsPage";
-import { FinalizePage } from "./pages/FinalizePage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { PreparationPage } from "./pages/PreparationPage";
+
+const AnalysisPage = lazy(() => import("./pages/AnalysisPage").then(module => ({ default: module.AnalysisPage })));
+const FinalizePage = lazy(() => import("./pages/FinalizePage").then(module => ({ default: module.FinalizePage })));
 
 const pages: Record<WorkflowPage, ComponentType> = {
   Overview: OverviewPage,
@@ -26,7 +27,7 @@ function Workspace() {
   const Page = pages[page];
   return (
     <AppShell>
-      <Page />
+      <Suspense fallback={<section className="panel empty" role="status">Loading workspace view…</section>}><Page /></Suspense>
     </AppShell>
   );
 }

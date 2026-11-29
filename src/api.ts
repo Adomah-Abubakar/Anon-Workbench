@@ -22,6 +22,8 @@ export type Privacy = {
   homogeneity_attack_records_by_sensitive_attribute: Record<string, number>;
 };
 export type RunReport = {
+  trial_number?: number;
+  comparison_key?: string;
   run_id: string;
   dataset_id: string;
   dataset_name: string;
@@ -75,7 +77,10 @@ export type RunReport = {
 };
 export type RunStatus = {
   id: string;
-  status: "queued" | "running" | "completed" | "failed";
+  status: "queued" | "running" | "completed" | "failed" | "interrupted";
+  project_id?: string;
+  csv_available?: boolean;
+  csv_expires_at?: number | null;
   progress?: {
     iteration: number;
     total: number;
@@ -85,6 +90,36 @@ export type RunStatus = {
   report?: RunReport;
 };
 
+export type TrialSummary = {
+  number: number;
+  id: string;
+  project_id: string;
+  dataset_id: string;
+  dataset_name: string;
+  source_sha256: string;
+  records: number;
+  comparison_key: string;
+  parameters: Parameters;
+  status: RunStatus["status"];
+  created: number;
+  started: number | null;
+  finished: number | null;
+  archived: boolean;
+  error?: string;
+  metrics?: Pick<RunReport["metrics"], "information_loss" | "entropy_sum" | "objective">;
+  privacy?: Pick<Privacy, "homogeneity_attack_records" | "minimum_equivalence_class_size" | "equivalence_classes" | "linkage_attack_records">;
+  seconds?: number;
+  csv_available: boolean;
+  csv_expires_at: number | null;
+};
+export type TrialList = { trials: TrialSummary[]; total_count: number; storage_bytes: number };
+export type WorkspaceRetention = { idle_hours: number; artifact_hours: number };
+export type TrialPlot = Pick<RunReport, "run_id" | "dataset_id" | "dataset_name" | "source_sha256" | "records" | "seconds" | "comparison_key" | "trial_number"> & {
+  configuration: { parameters: Parameters; attributes?: Attribute[] };
+  metrics: Pick<RunReport["metrics"], "information_loss">;
+  privacy: Pick<Privacy, "homogeneity_attack_records">;
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -92,6 +127,11 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+}
+
+export function requireCurrentInputRevision(health: { import_revision?: number }) {
+  if ((health.import_revision ?? 0) < 3)
+    throw new Error("Download any current CSV results, then restart the updated Python backend to enable precision-safe validation and matching backup imports. Saved settings and trial reports are retained by the history-enabled backend.");
 }
 
 export async function apiRequest<T>(
